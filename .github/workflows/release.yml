@@ -1,0 +1,60 @@
+name: Build & Release Plasmoid
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-plasmoid:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate package files
+        run: |
+          jq empty package/metadata.json
+          sh -n package/contents/scripts/read_stats.sh
+
+      - name: Build .plasmoid archive
+        id: pkg
+        run: |
+          VERSION="${GITHUB_REF_NAME:-${GITHUB_SHA::7}}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            VERSION="dev-${GITHUB_SHA::7}"
+          fi
+          mkdir -p dist
+          ASSET_NAME="plasma-power-monitor-${VERSION}.plasmoid"
+          chmod +x package/contents/scripts/read_stats.sh
+          (cd package && zip -r "../dist/${ASSET_NAME}" . -x '*.DS_Store')
+          (cd dist && sha256sum "${ASSET_NAME}" > "${ASSET_NAME}.sha256")
+          echo "asset_name=${ASSET_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          unzip -l "dist/${ASSET_NAME}"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pkg.outputs.asset_name }}
+          path: dist/*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ASSET="dist/${{ steps.pkg.outputs.asset_name }}"
+          CHECKSUM="dist/${{ steps.pkg.outputs.asset_name }}.sha256"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSET}" "${CHECKSUM}" --clobber
+          else
+            gh release create "${TAG}" "${ASSET}" "${CHECKSUM}" \
+              --title "Power & Memory Monitor ${TAG}" \
+              --generate-notes
+          fi

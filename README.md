@@ -12,9 +12,30 @@
 
 ## 安装与卸载
 
+### 方式一：源码安装
+
 ```bash
 ./install.sh
 ./uninstall.sh
 ```
 
+### 方式二：通过 `.plasmoid` 安装包
+
+从 [Releases](../../releases) 下载最新的 `plasma-power-monitor-v*.plasmoid`，然后执行：
+
+```bash
+kpackagetool6 -t Plasma/Applet -i plasma-power-monitor-v*.plasmoid
+# 若已安装旧版本需升级：
+kpackagetool6 -t Plasma/Applet -u plasma-power-monitor-v*.plasmoid
+```
+
 安装后在面板右键 -> **添加或管理部件** -> 搜索 **功耗与内存监视器**（或 `Power & Memory Monitor`）拖入顶部面板即可。点击面板文字可展开详细功耗面板。
+
+## 发布构建
+
+推送 `v*` 标签会自动触发 GitHub Actions 打包并发布 `.plasmoid` 到 Release：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
