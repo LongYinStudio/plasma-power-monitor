@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "longyinstudio"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Compact panel monitor for CPU, iGPU, whole-system power, battery percentage, and memory usage",
+        "Description[zh_CN]": "紧凑型顶部面板监控插件，显示 CPU 功耗、核显功耗、整机功耗、电量百分比与内存占用",
+        "Icon": "utilities-system-monitor",
+        "Id": "org.local.powermonitor",
+        "License": "MIT",
+        "Name": "Power & Memory Monitor",
+        "Name[zh_CN]": "功耗与内存监视器",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
